@@ -2,7 +2,7 @@
 'use strict';
 
 // Fill in the verified itch.io URL and contact email to enable their controls.
-const contact = { itchUrl: '', email: '' };
+const contact = { itchUrl: 'https://zippwnage.itch.io/', email: 'umbraegissaga@gmail.com' };
 const tiles = [...document.querySelectorAll('.tile')];
 const spriteData = [
   [
@@ -22,8 +22,8 @@ const spriteData = [
     "Personagem",
     "Character",
     "24 × 24 px",
-    "Uma das três classes jogáveis de Umbraegis, mostrada em sua pose de espera.",
-    "One of Umbraegis’s three playable classes, shown in its idle pose.",
+    "Visual de Sabichão, mostrado aqui em sua pose de espera.",
+    "Sabichão’s character art, shown here in its idle pose.",
     "Sprite frontal de Sabichão",
     "Front-facing sprite of Sabichão"
   ],
@@ -87,6 +87,10 @@ const translations = [...document.querySelectorAll('[data-en]')]
   .map(element => ({ element, pt: element.textContent, en: element.dataset.en }));
 const accessibleLabels = [...document.querySelectorAll('[data-en-label]')]
   .map(element => ({ element, pt: element.getAttribute('aria-label'), en: element.dataset.enLabel }));
+const accessibleImages = [...document.querySelectorAll('[data-en-alt]')]
+  .map(element => ({ element, pt: element.alt, en: element.dataset.enAlt }));
+const metaDescription = document.querySelector('meta[name="description"]');
+const originalDescription = metaDescription?.content;
 const languageButtons = [...document.querySelectorAll('[data-lang]')];
 const modal = document.querySelector('dialog');
 const modalTitle = document.querySelector('#detail-title');
@@ -127,9 +131,11 @@ function renderSprite() {
 
 function setLanguage(next) {
   language = next;
+  if (metaDescription) metaDescription.content = next === 'en' ? metaDescription.dataset.enContent : originalDescription;
   document.documentElement.lang = next === 'en' ? 'en' : 'pt-BR';
   translations.forEach(({element, ...copy}) => { element.textContent = copy[next]; });
   accessibleLabels.forEach(({element, ...copy}) => element.setAttribute('aria-label', copy[next]));
+  accessibleImages.forEach(({element, ...copy}) => { element.alt = copy[next]; });
   sprites.forEach(sprite => { sprite.image.alt = sprite[next].alt; });
   languageButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.lang === next)));
   if (modal.open) renderSprite();
